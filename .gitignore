@@ -2,3 +2,5 @@
 *.pdf
 __pycache__/
 cockpit/template.html.bak
+.vercel
+.env*
