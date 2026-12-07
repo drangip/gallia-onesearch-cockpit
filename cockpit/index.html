@@ -101,8 +101,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
       <div class="gc-by"><span>Prepared by</span><div class="gc-logo gc-wpp"><img src="logo/wppmedia.png" alt="WPP Media"></div></div>
     </div>
     <h1>Gallia OneSearch — SEO + SEA cockpit</h1>
-    <p class="gc-sub">Q3 2026 (Jul 1 – Sep 30) · Scope: priority keyword (5,137 queries) · Changes vs previous period (Apr 1 – Jun 30, 2026) · Mock-up built from the Looker Studio PDF exports</p>
-    <p class="gc-lead" id="summary">Priority keywords account for <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=Keywords" data-fmt="pct1">—</b> of keywords, but <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=Clicks" data-fmt="pct1">—</b> of clicks and <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=SEO clicks" data-fmt="pct1">—</b> of SEO clicks, for <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=SEA cost (€)" data-fmt="pct1">—</b> of SEA cost. On Brand, clicks changed by <b data-draw="v" class="dash-skeleton" data-source="territoires" data-field="clics_var" data-where="territoire=Brand" data-fmt="var">—</b>: Brand SEA generated only <b data-draw="v" class="dash-skeleton" data-source="territoires" data-field="clics_sea" data-where="territoire=Brand" data-fmt="int">—</b> clicks this quarter.</p>
   </header>
 
   <section id="filters" class="gc-filters" aria-label="Filters">
@@ -121,7 +119,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
   <section id="weight">
     <details class="gc-fold">
     <summary>Weight of priority keywords in all queries</summary>
-    <p class="gc-hint">Share of the priority keyword scope in the All scope, by indicator. The All searches total includes <b data-draw="v" class="dash-skeleton" data-source="part_non_classe" data-fmt="pct1">—</b> of queries with no topic (“null”): the “excl. unclassified” row is the most accurate.</p>
+    <p class="gc-hint">Share of the priority keyword scope in the All scope, by indicator.</p>
     <div class="gc-card">
       <div class="gc-poids" data-draw="poids" role="img" aria-label="Share of priority keywords in the total, by indicator"></div>
     </div>
@@ -130,13 +128,13 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
 
   <section id="kpis">
     <h2>Priority keyword performance by channel</h2>
-    <p class="gc-hint">Changes under each figure are vs the previous period (Apr 1 – Jun 30, 2026). Impressions coverage = impressions / searches, as in the Looker report: it can exceed 100%, and SEO + SEA counts queries where both channels appear twice. Clicks coverage = clicks / searches; its change is in points.</p>
+    <p class="gc-hint">Changes under each figure are vs the previous period. Impressions coverage = impressions / searches, as in the Looker report: it can exceed 100%, and SEO + SEA counts queries where both channels appear twice. Clicks coverage = clicks / searches; its change is in points.</p>
     <div class="gc-kpis" id="kpi-rows"></div>
   </section>
 
   <section id="territories">
     <h2>Territories: search volume vs coverage</h2>
-    <p class="gc-hint">Each bubble is a territory. Left: impressions coverage (impressions / searches), dashed line = priority keyword average (<b data-draw="v" class="dash-skeleton" data-source="impr_cov" data-field="impr_coverage" data-where="levier=One Search" data-fmt="pct1">—</b>), bubble size = impressions. Right: clicks coverage (clicks / searches), low below <b data-draw="seuil-bas">—</b> and good above <b data-draw="seuil-haut">—</b>, bubble size = clicks. Bottom right: high-volume territories with low coverage are the priority opportunities. Δ pts = change in points vs previous period.</p>
+    <p class="gc-hint">Each bubble is a territory. Left: impressions coverage (impressions / searches), dashed line = priority keyword average, bubble size = impressions. Right: clicks coverage (clicks / searches), bubble size = clicks. Bottom right: high-volume territories with low coverage are the priority opportunities. Δ pts = change in points vs previous period.</p>
     <div class="gc-two">
       <div class="gc-card" id="chart-impr-coverage">
         <p class="gc-ctitle">Impressions coverage</p>
