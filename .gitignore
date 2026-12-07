@@ -4,3 +4,4 @@ __pycache__/
 cockpit/template.html.bak
 .vercel
 .env*
+cockpit/index-real.html
