@@ -1,0 +1,44 @@
+[
+ {
+  "mois": "2026-07",
+  "perimetre": "Top 5000",
+  "clics": 23512,
+  "clics_sea": 9546,
+  "clics_seo": 13966
+ },
+ {
+  "mois": "2026-08",
+  "perimetre": "Top 5000",
+  "clics": 18967,
+  "clics_sea": 7017,
+  "clics_seo": 11950
+ },
+ {
+  "mois": "2026-09",
+  "perimetre": "Top 5000",
+  "clics": 19251,
+  "clics_sea": 6684,
+  "clics_seo": 12567
+ },
+ {
+  "mois": "2026-07",
+  "perimetre": "All",
+  "clics": 75764,
+  "clics_sea": 48887,
+  "clics_seo": 26877
+ },
+ {
+  "mois": "2026-08",
+  "perimetre": "All",
+  "clics": 55929,
+  "clics_sea": 34758,
+  "clics_seo": 21171
+ },
+ {
+  "mois": "2026-09",
+  "perimetre": "All",
+  "clics": 49875,
+  "clics_sea": 28902,
+  "clics_seo": 20973
+ }
+]

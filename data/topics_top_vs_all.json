@@ -1,0 +1,30 @@
+[
+ {
+  "topic": "Brand",
+  "searches_top5000": 321860,
+  "clics_top5000": 26251,
+  "searches_all": 1060760,
+  "clics_all": 30642
+ },
+ {
+  "topic": "Grossesse",
+  "searches_top5000": 2044390,
+  "clics_top5000": 20634,
+  "searches_all": 79651180,
+  "clics_all": 55607
+ },
+ {
+  "topic": "Après naissance",
+  "searches_top5000": 740590,
+  "clics_top5000": 14845,
+  "searches_all": 61156250,
+  "clics_all": 78496
+ },
+ {
+  "topic": "Non classé",
+  "searches_top5000": 0,
+  "clics_top5000": 0,
+  "searches_all": 1095194330,
+  "clics_all": 16823
+ }
+]

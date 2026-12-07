@@ -1,0 +1,53 @@
+[
+ {
+  "levier": "One Search",
+  "impressions": 2420940,
+  "impressions_var": -13.8,
+  "clics": 61730,
+  "clics_var": -10.3,
+  "ctr": 2.55,
+  "ctr_var": 4.1,
+  "searches": 3106840,
+  "searches_var": -10.0,
+  "euros_label": "CPC (€)",
+  "euros": 0.31,
+  "euros_var": -30.5,
+  "coverage": 1.99,
+  "coverage_var_pts": 0.0,
+  "impr_coverage_var": -4.2
+ },
+ {
+  "levier": "SEO",
+  "impressions": 2078300,
+  "impressions_var": 16.8,
+  "clics": 38483,
+  "clics_var": 10.0,
+  "ctr": 1.85,
+  "ctr_var": -5.8,
+  "searches": 3106840,
+  "searches_var": -10.0,
+  "euros_label": "Valorisation SEO (€)",
+  "euros": 11935.6,
+  "euros_var": -23.6,
+  "coverage": 1.24,
+  "coverage_var_pts": 0.2,
+  "impr_coverage_var": 29.8
+ },
+ {
+  "levier": "SEA",
+  "impressions": 342640,
+  "impressions_var": -66.7,
+  "clics": 23247,
+  "clics_var": -31.3,
+  "ctr": 6.78,
+  "ctr_var": 106.3,
+  "searches": 3106840,
+  "searches_var": -10.0,
+  "euros_label": "Coût (€)",
+  "euros": 7210.12,
+  "euros_var": -52.2,
+  "coverage": 0.75,
+  "coverage_var_pts": -0.2,
+  "impr_coverage_var": -63.0
+ }
+]

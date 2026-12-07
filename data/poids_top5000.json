@@ -1,0 +1,56 @@
+[
+ {
+  "indicator": "Keywords",
+  "priority": 5137,
+  "all": 837341,
+  "note": ""
+ },
+ {
+  "indicator": "Searches",
+  "priority": 3106840,
+  "all": 1237062520,
+  "note": "includes 1.095B searches with no topic"
+ },
+ {
+  "indicator": "Searches (excl. unclassified)",
+  "priority": 3106840,
+  "all": 141868190,
+  "note": "Brand + Grossesse + Après naissance topics"
+ },
+ {
+  "indicator": "Impressions",
+  "priority": 2420940,
+  "all": 7600000,
+  "note": "All total rounded (4.9M SEO + 2.7M SEA)"
+ },
+ {
+  "indicator": "Clicks",
+  "priority": 61730,
+  "all": 181568,
+  "note": ""
+ },
+ {
+  "indicator": "SEO clicks",
+  "priority": 38483,
+  "all": 69021,
+  "note": ""
+ },
+ {
+  "indicator": "SEA clicks",
+  "priority": 23247,
+  "all": 112547,
+  "note": ""
+ },
+ {
+  "indicator": "SEA cost (€)",
+  "priority": 7210.12,
+  "all": 52907.11,
+  "note": ""
+ },
+ {
+  "indicator": "SEO value (€)",
+  "priority": 11935.6,
+  "all": 32446.01,
+  "note": ""
+ }
+]

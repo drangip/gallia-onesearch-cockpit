@@ -1,0 +1,4 @@
+# Source exports (client data, large)
+*.pdf
+__pycache__/
+cockpit/template.html.bak

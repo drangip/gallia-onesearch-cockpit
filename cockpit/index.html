@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallia OneSearch cockpit</title>
+<style>
+/* Standalone runtime tokens (replace the Claude Artifacts dashboard host) */
+:root { color-scheme: light dark; --font-anthropic-sans: system-ui, "Segoe UI", Roboto, Arial, sans-serif; --font-anthropic-serif: Georgia, serif; --color-bg: #ffffff; --color-fg: #000c51; --color-fg-muted: #4d557f; --color-panel: #ffffff; --color-border-line: #d3e6ee; --color-ok: #1a8f3c; --color-warn: #c98a00; --color-bad: #d32f2f; --cds-font-size-title: 34px; --cds-font-size-heading: 22px; --cds-font-size-body: 16px; --cds-font-size-caption: 13px; --cds-font-weight-medium: 600; --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-gap-xl: 32px; --cds-pad-xs: 6px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-radius: 8px; --cds-chart-grid: #e6f1f5; --cds-chart-axis: #b8c4d6; --cds-chart-reference: #4d557f; --cds-chart-muted: #9aa6c2; --cds-text-secondary: #4d557f; --cds-surface-popover: #ffffff; --cds-border: #d3e6ee; --cds-shadow-popover: 0 4px 14px rgba(0, 12, 81, .12); }
+:root[data-theme=dark] { color-scheme: dark; --color-bg: #050a2a; --color-fg: #e8ecff; --color-fg-muted: #a8b0d6; --color-panel: #0a1238; --color-border-line: #1a2766; --color-ok: #4cc471; --color-warn: #f0b429; --color-bad: #ff6b6b; --cds-chart-grid: #1a2766; --cds-chart-axis: #3a4a8a; --cds-chart-reference: #a8b0d6; --cds-chart-muted: #4f5c8f; --cds-text-secondary: #a8b0d6; --cds-surface-popover: #0f1a4a; --cds-border: #1a2766; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --color-bg: #050a2a; --color-fg: #e8ecff; --color-fg-muted: #a8b0d6; --color-panel: #0a1238; --color-border-line: #1a2766; --color-ok: #4cc471; --color-warn: #f0b429; --color-bad: #ff6b6b; --cds-chart-grid: #1a2766; --cds-chart-axis: #3a4a8a; --cds-chart-reference: #a8b0d6; --cds-chart-muted: #4f5c8f; --cds-text-secondary: #a8b0d6; --cds-surface-popover: #0f1a4a; --cds-border: #1a2766; } }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px max(16px, 3vw) 48px; }
+.dash-skeleton { color: transparent !important; background: var(--cds-chart-grid); border-radius: 4px; }
+.dash-select { height: 34px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); padding: 0 8px; }
+
+.gc { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.gc h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.gc h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.gc .gc-ctitle { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.gc .gc-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.gc .gc-lead { font-size: var(--cds-font-size-body); line-height: 1.55; margin: var(--cds-gap-sm) 0 0; max-width: 70ch; }
+.gc .gc-lead b { font-variant-numeric: tabular-nums; }
+.gc .gc-hint { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); max-width: 80ch; }
+.gc .gc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.gc .gc-chart { position: relative; min-height: 220px; }
+.gc .gc-chart svg { display: block; overflow: visible; }
+.gc .gc-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.gc .gc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; }
+.gc .gc-tip div:first-child { font-weight: var(--cds-font-weight-medium); }
+.gc .gc-tip div + div { color: var(--cds-text-secondary); }
+.gc .gc-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-sm); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+.gc .gc-f { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-width: 0; }
+.gc .gc-f select, .gc .gc-input { width: 100%; min-width: 0; height: 34px; box-sizing: border-box; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); line-height: 1.2; margin: 0; }
+.gc .gc-input { color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 0 10px; }
+.gc .gc-fnote { grid-column: 1 / -1; margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-style: italic; }
+.gc .gc-poids { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-height: 260px; position: relative; }
+.gc .gc-prow { display: grid; grid-template-columns: minmax(120px, 210px) 1fr minmax(64px, auto); gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+.gc .gc-prow .gc-plab { color: var(--color-fg); }
+.gc .gc-prow .gc-plab small { display: block; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.gc .gc-track { height: 14px; background: var(--cds-chart-grid); border-radius: 3px; overflow: hidden; }
+.gc .gc-fill { height: 100%; border-radius: 3px; }
+.gc .gc-pval { font-variant-numeric: tabular-nums; text-align: right; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.gc .gc-kpis { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.gc .gc-krow { display: grid; grid-template-columns: 110px repeat(auto-fit, minmax(110px, 1fr)); gap: var(--cds-gap-sm); align-items: stretch; }
+.gc .gc-klev { display: flex; align-items: center; font-weight: var(--cds-font-weight-medium); }
+.gc .gc-k { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gc .gc-k > span:first-child { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.gc .gc-kv { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gc .gc-kd { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .gc .gc-krow { grid-template-columns: repeat(2, 1fr); } .gc .gc-klev { grid-column: 1 / -1; } }
+.gc .gc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); margin-bottom: var(--cds-gap-lg); }
+.gc .gc-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.gc .gc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.gc .gc-tw { overflow-x: auto; }
+.gc table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.gc th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.gc td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.gc th:first-child, .gc td:first-child { text-align: left; }
+.gc th.gc-sep, .gc td.gc-sep { border-left: 1px solid var(--color-border-line); }
+.gc .gc-mix { display: inline-flex; width: 80px; height: 10px; border-radius: 2px; overflow: hidden; vertical-align: middle; background: var(--cds-chart-grid); }
+.gc details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.gc details summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
+.gc details ul { padding-left: 1.2em; line-height: 1.6; }
+.gc details.gc-fold { font-size: var(--cds-font-size-body); color: var(--color-fg); }
+.gc details.gc-fold > summary { margin-bottom: var(--cds-gap-sm); }
+/* Gallia palette (from laboratoire-gallia.com): navy #000c51, royal blue #001489, periwinkle #6464ed, sky #e6f1f5 */
+.gc { --g-navy: #000c51; --g-blue: #001489; --g-peri: #6464ed; --g-sky: #e6f1f5; --g-sky2: #d3e6ee; --g-card: #ffffff; --gc-seo: #001489; --gc-sea: #6464ed; --gc-c2: #8fbccf; color: var(--g-navy); font-family: Gotham, Montserrat, var(--font-anthropic-sans); }
+:root[data-theme=dark] .gc { --g-navy: #e8ecff; --g-blue: #8f9cff; --g-peri: #b9b9ff; --g-sky: #0f1a4a; --g-sky2: #1a2766; --g-card: #0a1238; --gc-seo: #7d8cff; --gc-sea: #c3b8ff; --gc-c2: #5f97ad; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .gc { --g-navy: #e8ecff; --g-blue: #8f9cff; --g-peri: #b9b9ff; --g-sky: #0f1a4a; --g-sky2: #1a2766; --g-card: #0a1238; --gc-seo: #7d8cff; --gc-sea: #c3b8ff; --gc-c2: #5f97ad; } }
+.gc .gc-brand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-md); background: var(--g-sky); border-radius: 14px; padding: 18px 22px; margin-bottom: var(--cds-gap-lg); }
+.gc .gc-logo { background: #fff; border-radius: 10px; padding: 8px 14px; display: flex; align-items: center; }
+.gc .gc-logo img { display: block; height: 44px; width: auto; max-width: 100%; }
+.gc .gc-logo.gc-wpp img { height: 26px; }
+.gc .gc-by { display: flex; align-items: center; gap: 10px; font-size: var(--cds-font-size-caption); color: var(--g-navy); }
+.gc h1 { font-family: Gotham, Montserrat, var(--font-anthropic-sans); font-weight: 700; color: var(--g-navy); letter-spacing: -0.02em; line-height: 1.1; font-size: clamp(26px, 3.4vw, 38px); }
+.gc h2 { color: var(--g-navy); font-weight: 700; letter-spacing: -0.01em; }
+.gc .gc-ctitle { color: var(--g-blue); font-weight: 700; }
+.gc .gc-sub, .gc .gc-hint { color: color-mix(in srgb, var(--g-navy) 68%, transparent); }
+.gc .gc-lead b { color: var(--g-blue); }
+.gc .gc-card, .gc .gc-k { background: var(--g-card); border-color: var(--g-sky2); border-radius: 12px; }
+.gc .gc-filters { background: var(--g-sky); border: none; border-radius: 12px; }
+.gc .gc-f > span { color: var(--g-navy); font-weight: 600; }
+.gc .gc-kv { font-family: Gotham, Montserrat, var(--font-anthropic-sans); font-weight: 700; color: var(--g-navy); }
+.gc .gc-klev { color: var(--g-blue); font-weight: 700; }
+.gc #kpi-onesearch { background: var(--g-sky); border-radius: 12px; padding: 8px; margin: 0 -8px; }
+.gc #kpi-onesearch .gc-klev { color: var(--g-navy); }
+.gc th { color: var(--g-navy); background: var(--g-sky); border-bottom-color: var(--g-sky2); }
+.gc td { border-bottom-color: var(--g-sky2); }
+.gc details summary { color: var(--g-navy); font-weight: 600; }
+.gc .gc-track { background: var(--g-sky); }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="gc">
+  <header id="header">
+    <div class="gc-brand">
+      <div class="gc-logo"><img src="logo/gallia.png" alt="Laboratoire Gallia"></div>
+      <div class="gc-by"><span>Prepared by</span><div class="gc-logo gc-wpp"><img src="logo/wppmedia.png" alt="WPP Media"></div></div>
+    </div>
+    <h1>Gallia OneSearch — SEO + SEA cockpit</h1>
+    <p class="gc-sub">Q3 2026 (Jul 1 – Sep 30) · Scope: priority keyword (5,137 queries) · Changes vs previous period (Apr 1 – Jun 30, 2026) · Mock-up built from the Looker Studio PDF exports</p>
+    <p class="gc-lead" id="summary">Priority keywords account for <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=Keywords" data-fmt="pct1">—</b> of keywords, but <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=Clicks" data-fmt="pct1">—</b> of clicks and <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=SEO clicks" data-fmt="pct1">—</b> of SEO clicks, for <b data-draw="v" class="dash-skeleton" data-source="poids_pct" data-field="part" data-where="indicator=SEA cost (€)" data-fmt="pct1">—</b> of SEA cost. On Brand, clicks changed by <b data-draw="v" class="dash-skeleton" data-source="territoires" data-field="clics_var" data-where="territoire=Brand" data-fmt="var">—</b>: Brand SEA generated only <b data-draw="v" class="dash-skeleton" data-source="territoires" data-field="clics_sea" data-where="territoire=Brand" data-fmt="int">—</b> clicks this quarter.</p>
+  </header>
+
+  <section id="filters" class="gc-filters" aria-label="Filters">
+    <label class="gc-f"><span>Scope</span><select id="f-scope" class="dash-select"><option>priority keyword</option><option>All</option></select></label>
+    <label class="gc-f"><span>Territory</span><select id="f-territory" class="dash-select"><option>All</option><option>Grossesse</option><option>Troubles digestifs de bébé</option><option>Allaitement</option><option>Brand</option><option>Lait infantile</option></select></label>
+    <label class="gc-f"><span>Source</span><select id="f-source" class="dash-select"><option>All</option><option>Search Volume</option><option>SEA</option><option>SEO</option></select></label>
+    <label class="gc-f"><span>Topic_final</span><select id="f-topic" class="dash-select"><option>All</option><option>Après naissance</option><option>Brand</option><option>Grossesse</option></select></label>
+    <label class="gc-f"><span>Category_final</span><select id="f-category" class="dash-select"><option>All</option><option>Brand</option><option>Santé de la femme enceinte</option><option>Lait bébé</option><option>Troubles digestifs de bébé</option><option>Étapes de la grossesse</option><option>Allaitement</option></select></label>
+    <label class="gc-f"><span>Sub_category_final</span><select id="f-subcategory" class="dash-select"><option>All</option><option>Allaitement et travail</option><option>Allaitement mixte</option><option>Arrêt de l'allaitement/Sevrage</option><option>Avantages de l'allaitement</option><option>Baisse/stimulation de la lactation</option><option>Ballonnements et gaz</option><option>Brand</option><option>Calendrier de grossesse</option><option>Coliques</option><option>Constipation</option><option>Diarrhée</option><option>Difficultés liées à l'allaitement</option><option>Durée/fréquence/âge de l'enfant</option><option>Grossesse par mois</option><option>Grossesse par semaine</option><option>Lait 1er âge</option><option>Lait AR</option><option>Lait bébé (questions générales)</option><option>Lait bio bébé</option><option>Lait de croissance/3e âge</option><option>Lait en poudre</option><option>Lait épaissi</option><option>Lait relais</option><option>Lait sans lactose/sans PLV</option><option>Maux/Symptômes de grossesse</option><option>Montée de lait</option><option>Quantité de lait</option><option>Questions sur l'allaitement</option><option>Selles de bébé</option><option>Vomissement</option></select></label>
+    <label class="gc-f"><span>Keyword</span><input id="f-keyword" class="gc-input" type="search" placeholder="Search for a term"></label>
+    <label class="gc-f"><span>From</span><input id="f-from" class="gc-input" type="date" value="2026-07-01" min="2026-07-01" max="2026-09-30"></label>
+    <label class="gc-f"><span>To</span><input id="f-to" class="gc-input" type="date" value="2026-09-30" min="2026-07-01" max="2026-09-30"></label>
+    <p class="gc-fnote">Mock-up filters: not yet connected to the figures on this page.</p>
+  </section>
+
+  <section id="weight">
+    <details class="gc-fold">
+    <summary>Weight of priority keywords in all queries</summary>
+    <p class="gc-hint">Share of the priority keyword scope in the All scope, by indicator. The All searches total includes <b data-draw="v" class="dash-skeleton" data-source="part_non_classe" data-fmt="pct1">—</b> of queries with no topic (“null”): the “excl. unclassified” row is the most accurate.</p>
+    <div class="gc-card">
+      <div class="gc-poids" data-draw="poids" role="img" aria-label="Share of priority keywords in the total, by indicator"></div>
+    </div>
+    </details>
+  </section>
+
+  <section id="kpis">
+    <h2>Priority keyword performance by channel</h2>
+    <p class="gc-hint">Changes under each figure are vs the previous period (Apr 1 – Jun 30, 2026). Impressions coverage = impressions / searches, as in the Looker report: it can exceed 100%, and SEO + SEA counts queries where both channels appear twice. Clicks coverage = clicks / searches; its change is in points.</p>
+    <div class="gc-kpis" id="kpi-rows"></div>
+  </section>
+
+  <section id="territories">
+    <h2>Territories: search volume vs coverage</h2>
+    <p class="gc-hint">Each bubble is a territory. Left: impressions coverage (impressions / searches), dashed line = priority keyword average (<b data-draw="v" class="dash-skeleton" data-source="impr_cov" data-field="impr_coverage" data-where="levier=One Search" data-fmt="pct1">—</b>), bubble size = impressions. Right: clicks coverage (clicks / searches), low below <b data-draw="seuil-bas">—</b> and good above <b data-draw="seuil-haut">—</b>, bubble size = clicks. Bottom right: high-volume territories with low coverage are the priority opportunities. Δ pts = change in points vs previous period.</p>
+    <div class="gc-two">
+      <div class="gc-card" id="chart-impr-coverage">
+        <p class="gc-ctitle">Impressions coverage</p>
+        <div class="gc-chart" data-draw="matrix-impr" role="img" aria-label="Impressions coverage by territory vs search volume"></div>
+      </div>
+      <div class="gc-card" id="chart-clicks-coverage">
+        <p class="gc-ctitle">Clicks coverage</p>
+        <div class="gc-chart" data-draw="matrix-clicks" role="img" aria-label="Clicks coverage by territory vs search volume"></div>
+      </div>
+    </div>
+    <div class="gc-card">
+      <div class="gc-legend"><span><i data-draw="sw-seo"></i>SEO</span><span><i data-draw="sw-sea"></i>SEA</span></div>
+      <div class="gc-tw">
+        <table id="table-territories">
+          <thead><tr>
+            <th>Territory</th><th>Keywords</th><th>Searches</th>
+            <th class="gc-sep">Impressions</th><th>Impr. coverage</th><th>Δ pts</th><th>Impr. SEO / SEA</th>
+            <th class="gc-sep">Clicks</th><th>Clicks coverage</th><th>Δ pts</th><th>Clicks SEO / SEA</th>
+          </tr></thead>
+          <tbody data-draw="tab-terr"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="topics">
+    <h2>Weight of priority keywords by topic</h2>
+    <p class="gc-hint">Share of All-scope searches and clicks captured by priority keywords, by topic (excluding unclassified queries).</p>
+    <div class="gc-card">
+      <div class="gc-legend"><span><i data-draw="sw-c0"></i>Share of clicks</span><span><i data-draw="sw-c2"></i>Share of searches</span></div>
+      <div class="gc-chart" data-draw="topics" role="img" aria-label="Share of each topic's clicks and searches captured by priority keywords"></div>
+    </div>
+  </section>
+
+  <section id="monthly">
+    <h2>Monthly clicks from priority keywords</h2>
+    <p class="gc-hint">SEO and SEA clicks per month; above each bar, the priority keywords' share of All clicks that month.</p>
+    <div class="gc-card">
+      <div class="gc-legend"><span><i data-draw="sw-seo"></i>SEO</span><span><i data-draw="sw-sea"></i>SEA</span></div>
+      <div class="gc-chart" data-draw="mensuel" role="img" aria-label="Monthly SEO and SEA clicks from priority keywords and their share of the total"></div>
+    </div>
+  </section>
+
+  <section id="opportunities">
+    <h2>Opportunities: sub-categories below average impressions coverage</h2>
+    <p class="gc-hint">Priority keyword sub-categories whose impressions coverage (impressions / searches) is below the priority keyword average (<b data-draw="v" class="dash-skeleton" data-source="impr_cov" data-field="impr_coverage" data-where="levier=One Search" data-fmt="pct1">—</b>), sorted by impressions to gain to reach it.</p>
+    <div class="gc-card gc-tw">
+      <table id="table-opportunities">
+        <thead><tr><th>Sub-category</th><th>Searches</th><th>Impressions</th><th>Impr. coverage</th><th>SEO share</th><th>Impressions to gain</th></tr></thead>
+        <tbody data-draw="tab-opp"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="notes">
+    <summary>Definitions and data caveats</summary>
+    <ul>
+      <li><b>Impressions coverage</b>: impressions / searches, in %. Taken from the original report; read it as an index (it exceeds 100% on Brand and adds up overlapping SEO and SEA impressions). Its changes are relative, in %.</li>
+      <li><b>Clicks coverage</b>: SEO + SEA clicks / searches (search demand), in %. Low below 2%, good above 5%. Its changes are in points.</li>
+      <li><b>Weight of priority keywords</b>: priority keyword scope value / All scope value over the same period.</li>
+      <li><b>Impressions to gain</b>: searches × priority keyword average impressions coverage − current impressions.</li>
+      <li>The All scope contains a “null” topic that holds most searches: classify or exclude it before computing an overall coverage.</li>
+      <li>The All impressions total is rounded (PDF exports); the other totals are exact.</li>
+      <li>Changes come from the Looker report and compare with the previous period (Apr 1 – Jun 30, 2026).</li>
+      <li>Territory, category and sub-category names are kept as in the Looker data source.</li>
+    </ul>
+  </details>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+// Data injected by export.py from ../data/*.json
+window.GC_DATA = {"poids": [{"indicator": "Keywords", "priority": 5137, "all": 837341, "note": ""}, {"indicator": "Searches", "priority": 3106840, "all": 1237062520, "note": "includes 1.095B searches with no topic"}, {"indicator": "Searches (excl. unclassified)", "priority": 3106840, "all": 141868190, "note": "Brand + Grossesse + Après naissance topics"}, {"indicator": "Impressions", "priority": 2420940, "all": 7600000, "note": "All total rounded (4.9M SEO + 2.7M SEA)"}, {"indicator": "Clicks", "priority": 61730, "all": 181568, "note": ""}, {"indicator": "SEO clicks", "priority": 38483, "all": 69021, "note": ""}, {"indicator": "SEA clicks", "priority": 23247, "all": 112547, "note": ""}, {"indicator": "SEA cost (€)", "priority": 7210.12, "all": 52907.11, "note": ""}, {"indicator": "SEO value (€)", "priority": 11935.6, "all": 32446.01, "note": ""}], "kpis": [{"levier": "One Search", "impressions": 2420940, "impressions_var": -13.8, "clics": 61730, "clics_var": -10.3, "ctr": 2.55, "ctr_var": 4.1, "searches": 3106840, "searches_var": -10.0, "euros_label": "CPC (€)", "euros": 0.31, "euros_var": -30.5, "coverage": 1.99, "coverage_var_pts": 0.0, "impr_coverage_var": -4.2}, {"levier": "SEO", "impressions": 2078300, "impressions_var": 16.8, "clics": 38483, "clics_var": 10.0, "ctr": 1.85, "ctr_var": -5.8, "searches": 3106840, "searches_var": -10.0, "euros_label": "Valorisation SEO (€)", "euros": 11935.6, "euros_var": -23.6, "coverage": 1.24, "coverage_var_pts": 0.2, "impr_coverage_var": 29.8}, {"levier": "SEA", "impressions": 342640, "impressions_var": -66.7, "clics": 23247, "clics_var": -31.3, "ctr": 6.78, "ctr_var": 106.3, "searches": 3106840, "searches_var": -10.0, "euros_label": "Coût (€)", "euros": 7210.12, "euros_var": -52.2, "coverage": 0.75, "coverage_var_pts": -0.2, "impr_coverage_var": -63.0}], "territoires": [{"territoire": "Grossesse", "mots_cles": 3471, "searches": 2044390, "searches_var": -14.3, "clics": 20634, "clics_var": -6.3, "clics_sea": 9994, "clics_sea_var": 17.4, "clics_seo": 10640, "clics_seo_var": -21.2, "coverage_var_pts": 0.1, "impressions": 1090868, "impr_sea": 52178, "impr_seo": 1038690, "impr_coverage_var_pts": 11.2}, {"territoire": "Brand", "mots_cles": 298, "searches": 321860, "searches_var": 11.4, "clics": 26251, "clics_var": -24.8, "clics_sea": 0, "clics_sea_var": -100.0, "clics_seo": 26251, "clics_seo_var": 40.7, "coverage_var_pts": -3.9, "impressions": 821520, "impr_sea": 0, "impr_seo": 821520, "impr_coverage_var_pts": -189.7}, {"territoire": "Allaitement", "mots_cles": 527, "searches": 337370, "searches_var": -1.1, "clics": 4497, "clics_var": 82.0, "clics_sea": 4210, "clics_sea_var": 162.1, "clics_seo": 287, "clics_seo_var": -66.8, "coverage_var_pts": 0.6, "impressions": 125758, "impr_sea": 62797, "impr_seo": 62961, "impr_coverage_var_pts": 11.4}, {"territoire": "Troubles digestifs de bébé", "mots_cles": 556, "searches": 251200, "searches_var": -6.1, "clics": 6442, "clics_var": 11.9, "clics_sea": 5367, "clics_sea_var": 31.9, "clics_seo": 1075, "clics_seo_var": -36.4, "coverage_var_pts": 0.4, "impressions": 119208, "impr_sea": 44722, "impr_seo": 74486, "impr_coverage_var_pts": -0.7}, {"territoire": "Lait infantile", "mots_cles": 285, "searches": 152020, "searches_var": -9.9, "clics": 3906, "clics_var": 6.5, "clics_sea": 3676, "clics_sea_var": 8.5, "clics_seo": 230, "clics_seo_var": -17.3, "coverage_var_pts": 0.4, "impressions": 263586, "impr_sea": 182943, "impr_seo": 80643, "impr_coverage_var_pts": -4.9}], "topics": [{"topic": "Brand", "searches_top5000": 321860, "clics_top5000": 26251, "searches_all": 1060760, "clics_all": 30642}, {"topic": "Grossesse", "searches_top5000": 2044390, "clics_top5000": 20634, "searches_all": 79651180, "clics_all": 55607}, {"topic": "Après naissance", "searches_top5000": 740590, "clics_top5000": 14845, "searches_all": 61156250, "clics_all": 78496}, {"topic": "Non classé", "searches_top5000": 0, "clics_top5000": 0, "searches_all": 1095194330, "clics_all": 16823}], "mensuel": [{"mois": "2026-07", "perimetre": "Top 5000", "clics": 23512, "clics_sea": 9546, "clics_seo": 13966}, {"mois": "2026-08", "perimetre": "Top 5000", "clics": 18967, "clics_sea": 7017, "clics_seo": 11950}, {"mois": "2026-09", "perimetre": "Top 5000", "clics": 19251, "clics_sea": 6684, "clics_seo": 12567}, {"mois": "2026-07", "perimetre": "All", "clics": 75764, "clics_sea": 48887, "clics_seo": 26877}, {"mois": "2026-08", "perimetre": "All", "clics": 55929, "clics_sea": 34758, "clics_seo": 21171}, {"mois": "2026-09", "perimetre": "All", "clics": 49875, "clics_sea": 28902, "clics_seo": 20973}], "souscat": [{"sous_categorie": "Brand", "searches": 321860, "clics": 26251, "clics_sea": 0, "clics_seo": 26251, "impressions": 821520, "impr_sea": 0, "impr_seo": 821520}, {"sous_categorie": "Calendrier de grossesse", "searches": 767010, "clics": 10836, "clics_sea": 9819, "clics_seo": 1017, "impressions": 359533, "impr_sea": 46014, "impr_seo": 313519}, {"sous_categorie": "Grossesse par mois", "searches": 291990, "clics": 1799, "clics_sea": 169, "clics_seo": 1630, "impressions": 308488, "impr_sea": 5525, "impr_seo": 302963}, {"sous_categorie": "Grossesse par semaine", "searches": 399050, "clics": 6683, "clics_sea": 5, "clics_seo": 6678, "impressions": 308059, "impr_sea": 477, "impr_seo": 307582}, {"sous_categorie": "Maux/Symptômes de grossesse", "searches": 586340, "clics": 1316, "clics_sea": 1, "clics_seo": 1315, "impressions": 114788, "impr_sea": 162, "impr_seo": 114626}, {"sous_categorie": "Lait bébé (questions générales)", "searches": 29540, "clics": 866, "clics_sea": 837, "clics_seo": 29, "impressions": 77497, "impr_sea": 54521, "impr_seo": 22976}, {"sous_categorie": "Lait de croissance/3e âge", "searches": 30100, "clics": 428, "clics_sea": 410, "clics_seo": 18, "impressions": 55249, "impr_sea": 44288, "impr_seo": 10961}, {"sous_categorie": "Quantité de lait", "searches": 35860, "clics": 1354, "clics_sea": 1228, "clics_seo": 126, "impressions": 43779, "impr_sea": 13928, "impr_seo": 29851}, {"sous_categorie": "Questions sur l'allaitement", "searches": 108520, "clics": 593, "clics_sea": 550, "clics_seo": 43, "impressions": 36529, "impr_sea": 16183, "impr_seo": 20346}, {"sous_categorie": "Selles de bébé", "searches": 1040, "clics": 665, "clics_sea": 302, "clics_seo": 363, "impressions": 33696, "impr_sea": 3779, "impr_seo": 29917}, {"sous_categorie": "Coliques", "searches": 99660, "clics": 3658, "clics_sea": 3655, "clics_seo": 3, "impressions": 29226, "impr_sea": 25762, "impr_seo": 3464}, {"sous_categorie": "Lait en poudre", "searches": 15370, "clics": 396, "clics_sea": 378, "clics_seo": 18, "impressions": 27826, "impr_sea": 22849, "impr_seo": 4977}, {"sous_categorie": "Allaitement mixte", "searches": 27640, "clics": 839, "clics_sea": 806, "clics_seo": 33, "impressions": 22751, "impr_sea": 10208, "impr_seo": 12543}, {"sous_categorie": "Constipation", "searches": 52810, "clics": 884, "clics_sea": 775, "clics_seo": 109, "impressions": 19237, "impr_sea": 6388, "impr_seo": 12849}, {"sous_categorie": "Montée de lait", "searches": 29050, "clics": 480, "clics_sea": 431, "clics_seo": 49, "impressions": 17693, "impr_sea": 9823, "impr_seo": 7870}, {"sous_categorie": "Diarrhée", "searches": 26840, "clics": null, "clics_sea": null, "clics_seo": null, "impressions": 15175, "impr_sea": 1694, "impr_seo": 13481}, {"sous_categorie": "Arrêt de l'allaitement/Sevrage", "searches": 17680, "clics": 992, "clics_sea": 970, "clics_seo": 22, "impressions": 13580, "impr_sea": 7945, "impr_seo": 5635}, {"sous_categorie": "Lait 1er âge", "searches": 7710, "clics": null, "clics_sea": null, "clics_seo": null, "impressions": 11674, "impr_sea": 6930, "impr_seo": 4744}, {"sous_categorie": "Ballonnements et gaz", "searches": 8650, "clics": 570, "clics_sea": 175, "clics_seo": 395, "impressions": 10725, "impr_sea": 1769, "impr_seo": 8956}, {"sous_categorie": "Durée/fréquence/âge de l'enfant", "searches": 6540, "clics": 306, "clics_sea": 267, "clics_seo": 39, "impressions": 10583, "impr_sea": 4131, "impr_seo": 6452}, {"sous_categorie": "Lait relais", "searches": 4490, "clics": null, "clics_sea": null, "clics_seo": null, "impressions": 9329, "impr_sea": 8230, "impr_seo": 1099}, {"sous_categorie": "Lait bio bébé", "searches": 5040, "clics": null, "clics_sea": null, "clics_seo": null, "impressions": 8668, "impr_sea": 7017, "impr_seo": 1651}, {"sous_categorie": "Lait AR", "searches": 8130, "clics": null, "clics_sea": null, "clics_seo": null, "impressions": 8624, "impr_sea": 8516, "impr_seo": 108}, {"sous_categorie": "Baisse/stimulation de la lactation", "searches": 19240, "clics": 762, "clics_sea": 700, "clics_seo": 62, "impressions": 8545, "impr_sea": 6287, "impr_seo": 2258}, {"sous_categorie": "Difficultés liées à l'allaitement", "searches": 95380, "clics": null, "clics_sea": null, "clics_seo": null, "impressions": 8268, "impr_sea": 3415, "impr_seo": 4853}]};
+</script>
+<script>
+// Minimal stand-in for the Claude Artifacts dashboard runtime
+{
+  const calcs = {}, draws = {};
+  const cache = {};
+  window.dash = {
+    colors: ['var(--gc-seo)', 'var(--gc-sea)', 'var(--gc-c2)'],
+    calc(id, def) { calcs[id] = def; },
+    draw(name, fn) { draws[name] = fn; },
+    data(id) {
+      if (id in cache) return cache[id];
+      let res;
+      if (window.GC_DATA[id] !== undefined) res = { status: 'ok', data: window.GC_DATA[id] };
+      else if (calcs[id]) {
+        const ins = calcs[id].inputs.map((i) => dash.data(i));
+        res = ins.every((d) => d.status === 'ok') ? { status: 'ok', data: calcs[id].fn(...ins.map((d) => d.data)) } : { status: 'error' };
+      } else res = { status: 'error' };
+      return (cache[id] = res);
+    },
+  };
+  const run = (onlyCharts) => {
+    document.querySelectorAll('[data-draw]').forEach((el) => {
+      const fn = draws[el.dataset.draw];
+      if (!fn) return;
+      if (onlyCharts && !el.classList.contains('gc-chart')) return;
+      try { fn(el); } catch (e) { console.error(el.dataset.draw, e); }
+    });
+  };
+  window.GC_run = run;
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => run(true), 150); });
+}
+</script>
+<script>
+window.GC_SEUIL_BAS = 2;
+window.GC_SEUIL_HAUT = 5;
+const L = d3.formatLocale({ decimal: '.', thousands: ',', grouping: [3], currency: ['€', ''] });
+const f0 = L.format(',.0f'), f1 = L.format(',.1f'), f2 = L.format(',.2f');
+const short = (v) => { const a = Math.abs(v); if (a >= 1e9) return f1(v / 1e9) + 'B'; if (a >= 1e6) return f1(v / 1e6) + 'M'; if (a >= 1e4) return f1(v / 1e3) + 'k'; return f0(v); };
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const F = {
+  int: (v) => f0(v), short,
+  pct1: (v) => f1(v) + '%', pct2: (v) => f2(v) + '%',
+  eur0: (v) => '€' + f0(v), eur2: (v) => '€' + f2(v),
+  var: (v) => sign(v) + f1(Math.abs(v)) + '%', pts: (v) => sign(v) + f1(Math.abs(v)) + ' pt',
+};
+const pick = (rows, where) => {
+  if (!where) return rows[0];
+  const conds = where.split('&').map((p) => p.split('='));
+  return rows.find((r) => conds.every(([k, v]) => String(r[k]) === v));
+};
+const covColor = (c) => (c >= window.GC_SEUIL_HAUT ? 'var(--color-ok)' : c >= window.GC_SEUIL_BAS ? 'var(--color-warn)' : 'var(--color-bad)');
+const mkTip = (host) => {
+  const t = document.createElement('div'); t.className = 'gc-tip'; t.hidden = true; host.appendChild(t);
+  return {
+    show(lines, x, y) {
+      t.replaceChildren(...lines.map((s) => { const d = document.createElement('div'); d.textContent = s; return d; }));
+      t.hidden = false;
+      t.style.left = Math.max(0, Math.min(host.clientWidth - t.offsetWidth, x + 12)) + 'px';
+      t.style.top = Math.max(0, y - t.offsetHeight - 8) + 'px';
+    },
+    hide() { t.hidden = true; },
+  };
+};
+
+// KPI rows (static markup built once)
+{
+  const cards = [
+    ['Impressions', 'kpis', 'impressions', 'short', 'impressions_var', 'var', 'up'],
+    ['Clicks', 'kpis', 'clics', 'short', 'clics_var', 'var', 'up'],
+    ['CTR', 'kpis', 'ctr', 'pct2', 'ctr_var', 'var', 'up'],
+    ['Searches', 'kpis', 'searches', 'short', 'searches_var', 'var', ''],
+    null,
+    ['Impressions coverage', 'impr_cov', 'impr_coverage', 'pct1', 'impr_coverage_var', 'var', 'up'],
+    ['Clicks coverage', 'kpis', 'coverage', 'pct1', 'coverage_var_pts', 'pts', 'up'],
+  ];
+  const euro = { 'One Search': ['Avg. CPC', 'eur2', 'down'], SEO: ['SEO value', 'eur0', 'up'], SEA: ['Cost', 'eur0', ''] };
+  const host = document.getElementById('kpi-rows');
+  ['One Search', 'SEO', 'SEA'].forEach((lev) => {
+    const row = document.createElement('div');
+    row.className = 'gc-krow';
+    row.id = 'kpi-' + lev.toLowerCase().replace(' ', '');
+    const l = document.createElement('div'); l.className = 'gc-klev'; l.textContent = lev; row.appendChild(l);
+    cards.forEach((c) => {
+      if (!c) c = [euro[lev][0], 'kpis', 'euros', euro[lev][1], 'euros_var', 'var', euro[lev][2]];
+      const k = document.createElement('div'); k.className = 'gc-k';
+      const a = document.createElement('span'); a.textContent = c[0];
+      const v = document.createElement('span'); v.className = 'gc-kv'; Object.assign(v.dataset, { draw: 'v', source: c[1], field: c[2], where: 'levier=' + lev, fmt: c[3] });
+      const d = document.createElement('span'); d.className = 'gc-kd'; Object.assign(d.dataset, { draw: 'v', source: 'kpis', field: c[4], where: 'levier=' + lev, fmt: c[5] });
+      if (c[6]) d.dataset.good = c[6];
+      k.append(a, v, d); row.appendChild(k);
+    });
+    host.appendChild(row);
+  });
+}
+</script>
+<script>
+dash.calc('poids_pct', { inputs: ['poids'], fn: (poids) => poids.map((r) => ({ indicator: r.indicator, part: (Number(r.priority) / Number(r.all)) * 100 })) });
+dash.calc('impr_cov', { inputs: ['kpis'], fn: (kpis) => kpis.map((r) => ({ levier: r.levier, impr_coverage: (Number(r.impressions) / Number(r.searches)) * 100 })) });
+dash.calc('part_non_classe', { inputs: ['topics'], fn: (topics) => { const tot = topics.reduce((s, r) => s + Number(r.searches_all), 0); const nc = topics.find((r) => r.topic === 'Non classé'); return nc && tot ? (Number(nc.searches_all) / tot) * 100 : null; } });
+dash.calc('terr_cov', { inputs: ['territoires'], fn: (t) => t.map((r) => ({ territoire: r.territoire, coverage: (Number(r.clics) / Number(r.searches)) * 100, part_seo: (Number(r.clics_seo) / Number(r.clics)) * 100, impr_coverage: (Number(r.impressions) / Number(r.searches)) * 100, part_seo_impr: (Number(r.impr_seo) / Number(r.impressions)) * 100 })) });
+dash.calc('topic_poids', { inputs: ['topics'], fn: (topics) => topics.filter((r) => r.topic !== 'Non classé').map((r) => ({ topic: r.topic, part_clics: (Number(r.clics_top5000) / Number(r.clics_all)) * 100, part_searches: (Number(r.searches_top5000) / Number(r.searches_all)) * 100 })) });
+dash.calc('mens_poids', { inputs: ['mensuel'], fn: (m) => m.filter((r) => r.perimetre === 'Top 5000').map((r) => { const all = m.find((a) => a.perimetre === 'All' && a.mois === r.mois); return { mois: r.mois, part: all ? (Number(r.clics) / Number(all.clics)) * 100 : null }; }) });
+dash.calc('opportunites', { inputs: ['souscat', 'impr_cov'], fn: (souscat, imprCov) => {
+  const avg = (imprCov.find((r) => r.levier === 'One Search') || {}).impr_coverage;
+  if (avg == null) return [];
+  return souscat.map((r) => { const s = Number(r.searches), i = Number(r.impressions); return { sous_categorie: r.sous_categorie, searches: s, impressions: i, impr_coverage: (i / s) * 100, part_seo_impr: i ? (Number(r.impr_seo) / i) * 100 : 0, gisement: Math.max(0, Math.round((s * avg) / 100 - i)) }; })
+    .filter((r) => r.impr_coverage < avg).sort((a, b) => b.gisement - a.gisement);
+} });
+</script>
+<script>
+dash.draw('v', (el) => {
+  const d = dash.data(el.dataset.source);
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  let val = d.data;
+  if (el.dataset.field) { const row = Array.isArray(d.data) ? pick(d.data, el.dataset.where) : null; val = row ? row[el.dataset.field] : null; }
+  if (val == null || val === '' || Number.isNaN(Number(val))) { el.textContent = '—'; return; }
+  const n = Number(val);
+  el.textContent = (F[el.dataset.fmt] || F.int)(n);
+  const g = el.dataset.good;
+  if (g) el.style.color = n === 0 ? 'var(--color-fg-muted)' : (n > 0) === (g === 'up') ? 'var(--color-ok)' : 'var(--color-bad)';
+  else if (el.classList.contains('gc-kd')) el.style.color = 'var(--color-fg-muted)';
+});
+dash.draw('seuil-bas', (el) => { el.textContent = F.pct1(window.GC_SEUIL_BAS); });
+dash.draw('seuil-haut', (el) => { el.textContent = F.pct1(window.GC_SEUIL_HAUT); });
+dash.draw('sw-seo', (el) => { el.style.background = 'var(--gc-seo)'; });
+dash.draw('sw-sea', (el) => { el.style.background = 'var(--gc-sea)'; });
+dash.draw('sw-c0', (el) => { el.style.background = 'var(--gc-seo)'; });
+dash.draw('sw-c2', (el) => { el.style.background = 'var(--gc-c2)'; });
+const styleAxis = (a) => { a.selectAll('path,line').style('stroke', 'var(--cds-chart-axis)'); a.selectAll('text').style('fill', 'var(--cds-text-secondary)'); };
+const fail = (el, ds) => { el.replaceChildren(); if (ds.some((d) => d.status !== 'ok')) { el.textContent = 'Data unavailable.'; return true; } return false; };
+
+dash.draw('poids', (el) => {
+  const p = dash.data('poids'), q = dash.data('poids_pct');
+  if (fail(el, [p, q])) return;
+  const isEur = (s) => s.includes('€');
+  const tip = mkTip(el);
+  p.data.forEach((r) => {
+    const part = (q.data.find((x) => x.indicator === r.indicator) || {}).part;
+    const row = document.createElement('div'); row.className = 'gc-prow';
+    const lab = document.createElement('div'); lab.className = 'gc-plab'; lab.textContent = r.indicator;
+    const sm = document.createElement('small');
+    const fv = (v) => (isEur(r.indicator) ? F.eur0(Number(v)) : F.short(Number(v)));
+    sm.textContent = fv(r.priority) + ' / ' + fv(r.all); lab.appendChild(sm);
+    const tr = document.createElement('div'); tr.className = 'gc-track';
+    const fill = document.createElement('div'); fill.className = 'gc-fill';
+    fill.style.width = Math.max(0.6, Math.min(100, part || 0)) + '%';
+    fill.style.background = r.indicator.startsWith('Searches') || r.indicator === 'Keywords' ? 'var(--cds-chart-muted)' : 'var(--gc-seo)';
+    tr.appendChild(fill);
+    const val = document.createElement('div'); val.className = 'gc-pval'; val.textContent = part == null ? '—' : F.pct1(part);
+    row.append(lab, tr, val);
+    el.insertBefore(row, el.lastChild);
+    row.addEventListener('mousemove', (e) => {
+      const b = el.getBoundingClientRect();
+      const fx = (v) => (isEur(r.indicator) ? F.eur2(Number(v)) : F.int(Number(v)));
+      const lines = [r.indicator, 'Priority keywords: ' + fx(r.priority), 'All: ' + fx(r.all)];
+      if (r.note) lines.push(r.note);
+      tip.show(lines, e.clientX - b.left, e.clientY - b.top);
+    });
+    row.addEventListener('mouseleave', () => tip.hide());
+  });
+});
+
+const matrix = (el, rows, o) => {
+  const W = Math.max(280, el.clientWidth), H = 300, m = { t: 16, r: 16, b: 40, l: 48 };
+  const x = d3.scaleLog().domain([100000, 3000000]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, o.yMax]).range([H - m.b, m.t]);
+  const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.size)]).range([4, Math.min(28, W / 16)]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+  svg.selectAll('rect.band').data(o.bands).join('rect').attr('x', m.l).attr('width', W - m.l - m.r)
+    .attr('y', (d) => y(Math.min(d[1], o.yMax))).attr('height', (d) => y(d[0]) - y(Math.min(d[1], o.yMax))).style('fill', (d) => d[2]).style('opacity', 0.07);
+  o.refs.forEach((ref) => {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(ref.v)).attr('y2', y(ref.v)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+    if (ref.label) svg.append('text').attr('x', m.l + 4).attr('y', y(ref.v) - 4).text(ref.label);
+  });
+  styleAxis(svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(W < 460 ? [100000, 500000, 2000000] : [100000, 200000, 500000, 1000000, 2000000]).tickFormat((v) => F.short(v))));
+  styleAxis(svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => f0(v) + '%')));
+  svg.append('text').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('Searches (log scale)');
+  const tip = mkTip(el);
+  const g = svg.selectAll('g.b').data(rows).join('g').attr('transform', (r) => `translate(${x(Number(r.searches))},${y(r.cov)})`);
+  g.append('circle').attr('r', (r) => rr(r.size)).style('fill', (r) => o.col(r.cov)).style('fill-opacity', 0.55).style('stroke', (r) => o.col(r.cov))
+    .on('mousemove', (e, r) => { const b = el.getBoundingClientRect(); tip.show(o.tip(r), e.clientX - b.left, e.clientY - b.top); })
+    .on('mouseleave', () => tip.hide());
+  const px = (r) => x(Number(r.searches)), py = (r) => y(r.cov);
+  const place = (r) => {
+    const R = rr(r.size), tw = r.territoire.length * 6.5;
+    if (px(r) + R + 4 + tw > W - m.r) return px(r) - R - 4 - tw > m.l ? 'left' : 'above';
+    const reach = px(r) + R + 4 + tw;
+    const blocked = rows.some((q) => q !== r && px(q) > px(r) && px(q) - rr(q.size) < reach && Math.abs(py(q) - py(r)) < 18);
+    if (!blocked) return 'right';
+    return px(r) - R - 4 - tw > m.l ? 'left' : 'above';
+  };
+  g.append('text').style('fill', 'var(--g-navy)').style('pointer-events', 'none')
+    .attr('dy', (r) => (place(r) === 'above' ? -rr(r.size) - 6 : '0.35em'))
+    .attr('text-anchor', (r) => ({ left: 'end', right: 'start', above: 'middle' })[place(r)])
+    .attr('x', (r) => ({ left: -rr(r.size) - 4, right: rr(r.size) + 4, above: 0 })[place(r)])
+    .text((r) => r.territoire);
+};
+
+dash.draw('matrix-impr', (el) => {
+  const t = dash.data('territoires'), c = dash.data('terr_cov'), k = dash.data('impr_cov');
+  if (fail(el, [t, c, k])) return;
+  const avg = (pick(k.data, 'levier=One Search') || {}).impr_coverage;
+  const rows = t.data.map((r) => ({ ...r, cov: (c.data.find((x) => x.territoire === r.territoire) || {}).impr_coverage, size: Number(r.impressions) }));
+  const yMax = d3.max(rows, (r) => r.cov) * 1.12;
+  matrix(el, rows, {
+    yMax,
+    bands: [[0, avg, 'var(--color-bad)'], [avg, yMax, 'var(--color-ok)']],
+    refs: [{ v: avg, label: 'Priority keyword average: ' + F.pct1(avg) }],
+    col: (v) => (v >= avg ? 'var(--color-ok)' : 'var(--color-bad)'),
+    tip: (r) => [r.territoire, 'Impressions coverage: ' + F.pct1(r.cov) + ' (' + F.pts(Number(r.impr_coverage_var_pts)) + ')', 'Searches: ' + F.int(Number(r.searches)), 'Impressions: ' + F.int(Number(r.impressions)) + ' (SEO ' + F.int(Number(r.impr_seo)) + ' · SEA ' + F.int(Number(r.impr_sea)) + ')', F.int(Number(r.mots_cles)) + ' keywords'],
+  });
+});
+
+dash.draw('matrix-clicks', (el) => {
+  const t = dash.data('territoires'), c = dash.data('terr_cov');
+  if (fail(el, [t, c])) return;
+  const rows = t.data.map((r) => ({ ...r, cov: (c.data.find((x) => x.territoire === r.territoire) || {}).coverage, size: Number(r.clics) }));
+  const lo = window.GC_SEUIL_BAS, hi = window.GC_SEUIL_HAUT;
+  const yMax = Math.max(hi * 2, d3.max(rows, (r) => r.cov) * 1.15);
+  matrix(el, rows, {
+    yMax,
+    bands: [[0, lo, 'var(--color-bad)'], [lo, hi, 'var(--color-warn)'], [hi, yMax, 'var(--color-ok)']],
+    refs: [{ v: lo }, { v: hi }],
+    col: covColor,
+    tip: (r) => [r.territoire, 'Clicks coverage: ' + F.pct1(r.cov) + ' (' + F.pts(Number(r.coverage_var_pts)) + ')', 'Searches: ' + F.int(Number(r.searches)), 'Clicks: ' + F.int(Number(r.clics)) + ' (SEO ' + F.int(Number(r.clics_seo)) + ' · SEA ' + F.int(Number(r.clics_sea)) + ')', F.int(Number(r.mots_cles)) + ' keywords'],
+  });
+});
+
+dash.draw('tab-terr', (el) => {
+  const t = dash.data('territoires'), c = dash.data('terr_cov'), k = dash.data('impr_cov');
+  if (t.status !== 'ok' || c.status !== 'ok') { el.replaceChildren(); return; }
+  const avg = k.status === 'ok' ? (pick(k.data, 'levier=One Search') || {}).impr_coverage : null;
+  const rows = [...t.data].sort((a, b) => Number(b.searches) - Number(a.searches));
+  const td = (txt, color, cls) => { const d = document.createElement('td'); d.textContent = txt; if (color) d.style.color = color; if (cls) d.className = cls; return d; };
+  const ptsCol = (v) => (v > 0 ? 'var(--color-ok)' : v < 0 ? 'var(--color-bad)' : 'var(--color-fg-muted)');
+  const mixCell = (seo) => {
+    const cell = document.createElement('td');
+    const bar = document.createElement('span'); bar.className = 'gc-mix';
+    const a = document.createElement('span'); a.style.width = seo + '%'; a.style.background = 'var(--gc-seo)';
+    const b = document.createElement('span'); b.style.width = (100 - seo) + '%'; b.style.background = 'var(--gc-sea)';
+    bar.append(a, b);
+    const lbl = document.createElement('span'); lbl.textContent = ' ' + f0(seo) + '% SEO';
+    cell.append(bar, lbl);
+    return cell;
+  };
+  el.replaceChildren(...rows.map((r) => {
+    const cc = c.data.find((x) => x.territoire === r.territoire) || {};
+    const tr = document.createElement('tr');
+    const dpi = Number(r.impr_coverage_var_pts), dpc = Number(r.coverage_var_pts);
+    const imprCol = avg == null ? null : cc.impr_coverage >= avg ? 'var(--color-ok)' : 'var(--color-bad)';
+    tr.append(td(r.territoire), td(F.int(Number(r.mots_cles))), td(F.int(Number(r.searches))),
+      td(F.int(Number(r.impressions)), null, 'gc-sep'), td(F.pct1(cc.impr_coverage), imprCol), td(F.pts(dpi), ptsCol(dpi)), mixCell(cc.part_seo_impr),
+      td(F.int(Number(r.clics)), null, 'gc-sep'), td(F.pct1(cc.coverage), covColor(cc.coverage)), td(F.pts(dpc), ptsCol(dpc)), mixCell(cc.part_seo));
+    return tr;
+  }));
+});
+
+dash.draw('topics', (el) => {
+  const d = dash.data('topic_poids');
+  if (fail(el, [d])) return;
+  const W = Math.max(280, el.clientWidth), rowH = 56, m = { t: 8, r: 56, b: 24, l: 120 };
+  const H = m.t + m.b + d.data.length * rowH;
+  const x = d3.scaleLinear().domain([0, 100]).range([m.l, W - m.r]);
+  const y = d3.scaleBand().domain(d.data.map((r) => r.topic)).range([m.t, H - m.b]).padding(0.25);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+  styleAxis(svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 3 : 5).tickFormat((v) => f0(v) + '%')));
+  svg.append('g').selectAll('text').data(d.data).join('text').attr('x', m.l - 8).attr('y', (r) => y(r.topic) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').style('fill', 'var(--g-navy)').text((r) => r.topic);
+  const tip = mkTip(el);
+  const series = [['part_clics', 'var(--gc-seo)', 'Share of clicks'], ['part_searches', 'var(--gc-c2)', 'Share of searches']];
+  const bh = y.bandwidth() / 2;
+  series.forEach(([k, col, lab], i) => {
+    const g = svg.append('g');
+    g.selectAll('rect').data(d.data).join('rect').attr('x', m.l).attr('y', (r) => y(r.topic) + i * bh).attr('height', bh - 2)
+      .attr('width', (r) => Math.max(1, x(r[k]) - m.l)).style('fill', col)
+      .on('mousemove', (e, r) => { const b = el.getBoundingClientRect(); tip.show([r.topic, lab + ': ' + F.pct1(r[k])], e.clientX - b.left, e.clientY - b.top); })
+      .on('mouseleave', () => tip.hide());
+    g.selectAll('text').data(d.data).join('text').attr('x', (r) => x(r[k]) + 4).attr('y', (r) => y(r.topic) + i * bh + (bh - 2) / 2).attr('dy', '0.35em').style('fill', 'var(--g-navy)').text((r) => F.pct1(r[k]));
+  });
+});
+
+dash.draw('mensuel', (el) => {
+  const d = dash.data('mensuel'), p = dash.data('mens_poids');
+  if (fail(el, [d, p])) return;
+  const rows = d.data.filter((r) => r.perimetre === 'Top 5000').map((r) => ({ ...r, sea: Number(r.clics_sea), seo: Number(r.clics_seo), part: (p.data.find((x) => x.mois === r.mois) || {}).part }));
+  const W = Math.max(280, el.clientWidth), H = 260, m = { t: 28, r: 12, b: 28, l: 44 };
+  const month = (s) => d3.utcFormat(W < 420 ? '%b' : '%B %Y')(new Date(s + '-01T00:00:00Z'));
+  const x = d3.scaleBand().domain(rows.map((r) => r.mois)).range([m.l, W - m.r]).padding(0.35);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.sea + r.seo) * 1.12]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+  styleAxis(svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => F.short(v))));
+  styleAxis(svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat(month)));
+  const tip = mkTip(el);
+  const g = svg.selectAll('g.m').data(rows).join('g');
+  g.append('rect').attr('x', (r) => x(r.mois)).attr('width', x.bandwidth()).attr('y', (r) => y(r.seo)).attr('height', (r) => y(0) - y(r.seo)).style('fill', 'var(--gc-seo)');
+  g.append('rect').attr('x', (r) => x(r.mois)).attr('width', x.bandwidth()).attr('y', (r) => y(r.seo + r.sea)).attr('height', (r) => y(r.seo) - y(r.seo + r.sea)).style('fill', 'var(--gc-sea)');
+  g.append('text').attr('x', (r) => x(r.mois) + x.bandwidth() / 2).attr('y', (r) => y(r.seo + r.sea) - 8).attr('text-anchor', 'middle').style('fill', 'var(--g-navy)')
+    .text((r) => F.short(r.sea + r.seo) + ' · ' + (r.part == null ? '—' : F.pct1(r.part)));
+  g.append('rect').attr('x', (r) => x(r.mois)).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', 'transparent')
+    .on('mousemove', (e, r) => { const b = el.getBoundingClientRect(); tip.show([month(r.mois), 'SEO clicks: ' + F.int(r.seo), 'SEA clicks: ' + F.int(r.sea), 'Share of All clicks: ' + (r.part == null ? '—' : F.pct1(r.part))], e.clientX - b.left, e.clientY - b.top); })
+    .on('mouseleave', () => tip.hide());
+});
+
+dash.draw('tab-opp', (el) => {
+  const d = dash.data('opportunites');
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  el.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr');
+    const td = (txt, color) => { const x = document.createElement('td'); x.textContent = txt; if (color) x.style.color = color; return x; };
+    tr.append(td(r.sous_categorie), td(F.int(r.searches)), td(F.int(r.impressions)), td(F.pct1(r.impr_coverage), 'var(--color-bad)'), td(f0(r.part_seo_impr) + '%'), td('+' + F.int(r.gisement)));
+    return tr;
+  }));
+});
+
+window.GC_run(false);
+</script>
+</body>
+</html>
