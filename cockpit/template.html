@@ -88,6 +88,12 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
 .gc td { border-bottom-color: var(--g-sky2); }
 .gc details summary { color: var(--g-navy); font-weight: 600; }
 .gc .gc-track { background: var(--g-sky); }
+.gc .gc-f > label { color: var(--g-navy); font-weight: 600; }
+.gc .gc-f:has(.gc-kw) { grid-column: span 2; }
+.gc .gc-kw { display: flex; gap: 6px; }
+.gc .gc-kw select { flex: 0 0 auto; width: auto; min-width: 0; }
+.gc .gc-kw .gc-input { flex: 1 1 auto; }
+@media (max-width: 420px) { .gc .gc-f:has(.gc-kw) { grid-column: auto; } }
 </style>
 </head>
 <body>
@@ -108,7 +114,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
     <label class="gc-f"><span>Topic</span><select id="f-topic" class="dash-select"><option>All</option><option>Après naissance</option><option>Brand</option><option>Grossesse</option></select></label>
     <label class="gc-f"><span>Category</span><select id="f-category" class="dash-select"><option>All</option><option>Brand</option><option>Santé de la femme enceinte</option><option>Lait bébé</option><option>Troubles digestifs de bébé</option><option>Étapes de la grossesse</option><option>Allaitement</option></select></label>
     <label class="gc-f"><span>Sub_category</span><select id="f-subcategory" class="dash-select"><option>All</option><option>Allaitement et travail</option><option>Allaitement mixte</option><option>Arrêt de l'allaitement/Sevrage</option><option>Avantages de l'allaitement</option><option>Baisse/stimulation de la lactation</option><option>Ballonnements et gaz</option><option>Brand</option><option>Calendrier de grossesse</option><option>Coliques</option><option>Constipation</option><option>Diarrhée</option><option>Difficultés liées à l'allaitement</option><option>Durée/fréquence/âge de l'enfant</option><option>Grossesse par mois</option><option>Grossesse par semaine</option><option>Lait 1er âge</option><option>Lait AR</option><option>Lait bébé (questions générales)</option><option>Lait bio bébé</option><option>Lait de croissance/3e âge</option><option>Lait en poudre</option><option>Lait épaissi</option><option>Lait relais</option><option>Lait sans lactose/sans PLV</option><option>Maux/Symptômes de grossesse</option><option>Montée de lait</option><option>Quantité de lait</option><option>Questions sur l'allaitement</option><option>Selles de bébé</option><option>Vomissement</option></select></label>
-    <label class="gc-f"><span>Keyword</span><input id="f-keyword" class="gc-input" type="search" placeholder="is / contains / does not contain"></label>
+    <div class="gc-f"><label for="f-keyword">Keyword</label><div class="gc-kw"><select id="f-keyword-op" class="dash-select" aria-label="Keyword condition"><option>contains</option><option>is</option><option>does not contain</option></select><input id="f-keyword" class="gc-input" type="search" placeholder="Enter a term"></div></div>
     <label class="gc-f"><span>From</span><input id="f-from" class="gc-input" type="date" value="2026-07-01" min="2026-07-01" max="2026-09-30"></label>
     <label class="gc-f"><span>To</span><input id="f-to" class="gc-input" type="date" value="2026-09-30" min="2026-07-01" max="2026-09-30"></label>
     <p class="gc-fnote">Mock-up filters: not yet connected to the figures on this page.</p>
