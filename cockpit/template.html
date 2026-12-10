@@ -94,6 +94,9 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
 .gc .gc-kw select { flex: 0 0 auto; width: auto; min-width: 0; }
 .gc .gc-kw .gc-input { flex: 1 1 auto; }
 @media (max-width: 420px) { .gc .gc-f:has(.gc-kw) { grid-column: auto; } }
+.gc #table-territories th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
+.gc #table-territories th, .gc #table-territories td { padding: 6px 6px; }
+.gc #table-territories .gc-mix { width: 44px; }
 </style>
 </head>
 <body>
@@ -154,7 +157,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
       <div class="gc-tw">
         <table id="table-territories">
           <thead><tr>
-            <th>Territory</th><th>Keywords</th><th>Searches</th>
+            <th>Territory</th><th>Keywords</th><th>Search volume</th>
             <th class="gc-sep">Impressions</th><th>Impr. coverage</th><th>Δ pts</th><th>Impr. SEO / SEA</th>
             <th class="gc-sep">Clicks</th><th>Clicks coverage</th><th>Δ pts</th><th>Clicks SEO / SEA</th>
           </tr></thead>
@@ -187,7 +190,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
     <p class="gc-hint">Priority keyword sub-categories whose impressions coverage (impressions / searches) is below the priority keyword average (<b data-draw="v" class="dash-skeleton" data-source="impr_cov" data-field="impr_coverage" data-where="levier=One Search" data-fmt="pct1">—</b>), sorted by impressions to gain to reach it.</p>
     <div class="gc-card gc-tw">
       <table id="table-opportunities">
-        <thead><tr><th>Sub-category</th><th>Searches</th><th>Impressions</th><th>Impr. coverage</th><th>SEO share</th><th>Impressions to gain</th></tr></thead>
+        <thead><tr><th>Sub-category</th><th>Search volume</th><th>Impressions</th><th>Impr. coverage</th><th>SEO share</th><th>Impressions to gain</th></tr></thead>
         <tbody data-draw="tab-opp"></tbody>
       </table>
     </div>
@@ -457,7 +460,7 @@ dash.draw('tab-terr', (el) => {
     const a = document.createElement('span'); a.style.width = seo + '%'; a.style.background = 'var(--gc-seo)';
     const b = document.createElement('span'); b.style.width = (100 - seo) + '%'; b.style.background = 'var(--gc-sea)';
     bar.append(a, b);
-    const lbl = document.createElement('span'); lbl.textContent = ' ' + f0(seo) + '% SEO';
+    const lbl = document.createElement('span'); lbl.textContent = ' ' + f0(seo) + '%';
     cell.append(bar, lbl);
     return cell;
   };
