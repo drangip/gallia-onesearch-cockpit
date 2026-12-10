@@ -161,7 +161,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
 
   <section id="territories">
     <h2>Territories: search volume vs coverage</h2>
-    <p class="gc-hint">Each bubble is a territory. Left: impressions coverage (impressions / searches), dashed line = priority keyword average, bubble size = impressions. Right: clicks coverage (clicks / searches), bubble size = clicks. Bottom right: high-volume territories with low coverage are the priority opportunities. Δ pts = change in points vs previous period.</p>
+    <p class="gc-hint">Each bubble is a territory. Left: impressions coverage (impressions / searches), green / red boundary = priority keyword average, bubble size = impressions. Right: clicks coverage (clicks / searches), bubble size = clicks. Bottom right: high-volume territories with low coverage are the priority opportunities. Δ pts = change in points vs previous period.</p>
     <div class="gc-two">
       <div class="gc-card" id="chart-impr-coverage">
         <p class="gc-ctitle">Impressions coverage</p>
@@ -437,7 +437,6 @@ const matrix = (el, rows, o) => {
   svg.selectAll('rect.band').data(o.bands).join('rect').attr('x', m.l).attr('width', W - m.l - m.r)
     .attr('y', (d) => y(Math.min(d[1], o.yMax))).attr('height', (d) => y(d[0]) - y(Math.min(d[1], o.yMax))).style('fill', (d) => d[2]).style('opacity', 0.07);
   o.refs.forEach((ref) => {
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(ref.v)).attr('y2', y(ref.v)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
     if (ref.label) svg.append('text').attr('x', m.l + 4).attr('y', y(ref.v) - 4).text(ref.label);
   });
   styleAxis(svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(W < 460 ? [100000, 500000, 2000000] : [100000, 200000, 500000, 1000000, 2000000]).tickFormat((v) => F.short(v))));
