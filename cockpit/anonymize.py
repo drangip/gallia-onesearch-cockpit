@@ -126,4 +126,12 @@ def anonymize(data, seed=None):
             n["clics"] = n["clics_seo"] + n["clics_sea"]
         sc.append(n)
     out["souscat"] = sc
+
+    # Click differential keywords (already illustrative): rescale volumes and cost
+    kw = []
+    for r in data.get("kwdiff", []):
+        n = dict(r, seo_clicks=vol(r["seo_clicks"]), sea_clicks=vol(r["sea_clicks"]))
+        n["sea_cost"] = round(r["sea_cost"] / max(1, r["sea_clicks"]) * n["sea_clicks"] * rnd.uniform(0.8, 1.2), 2)
+        kw.append(n)
+    out["kwdiff"] = kw
     return out

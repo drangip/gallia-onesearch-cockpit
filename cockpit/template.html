@@ -104,6 +104,13 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
 .gc .gc-tab:hover { color: var(--g-navy); background: var(--g-sky); }
 .gc .gc-tab[aria-current="page"] { color: var(--g-blue); border-bottom-color: var(--g-blue); }
 .gc .gc-tab:focus-visible { outline: 2px solid var(--g-blue); outline-offset: 2px; }
+.gc .gc-reco { background: var(--g-sky); border-radius: 12px; padding: 18px 22px; margin-bottom: var(--cds-gap-lg); }
+.gc .gc-reco p { margin: 6px 0 0; font-size: 15px; color: var(--g-navy); }
+.gc .gc-kdf { margin-bottom: var(--cds-gap-lg); }
+.gc #table-click-diff td:nth-child(2), .gc #table-click-diff th:nth-child(2), .gc #table-click-diff td:nth-child(3), .gc #table-click-diff th:nth-child(3), .gc #table-click-diff td:nth-child(4), .gc #table-click-diff th:nth-child(4) { text-align: left; }
+.gc #table-click-diff td:first-child { color: color-mix(in srgb, var(--g-navy) 60%, transparent); width: 2.5em; }
+.gc #table-click-diff .gc-diff { font-weight: 600; color: var(--g-navy); }
+.gc .gc-kd-empty { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -225,9 +232,25 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
   </div>
 
   <div id="page-scenarios" class="gc-page" hidden>
-    <section id="scenarios">
-      <h2>Scénarios</h2>
-      <p class="gc-hint">This page will hold the SEO + SEA scenarios built from the Bilan figures.</p>
+    <section id="click-diff">
+      <div class="gc-reco">
+        <h2>Click differential</h2>
+        <p>Keywords with more paid than organic traffic.</p>
+        <p><b>Recommendation:</b> assess whether SEA spend is needed on brand keywords, and check SEO optimisation of the non-brand keywords.</p>
+      </div>
+      <div class="gc-filters gc-kdf">
+        <label class="gc-f"><span>Branded</span><select id="kd-branded" class="dash-select"><option value="">All</option><option>Brand</option><option>Non-brand</option></select></label>
+        <label class="gc-f"><span>Topic</span><select id="kd-topic" class="dash-select"><option value="">All</option><option>Grossesse</option><option>Après naissance</option><option>Brand</option></select></label>
+        <div class="gc-f"><label for="kd-keyword">Keyword</label><div class="gc-kw"><select id="kd-keyword-op" class="dash-select" aria-label="Keyword condition"><option value="contains">contains</option><option value="is">is</option><option value="not">does not contain</option></select><input id="kd-keyword" class="gc-input" type="search" placeholder="Enter a term"></div></div>
+        <p class="gc-fnote">Keyword names come from the Gallia report; SEO / SEA clicks, SEA cost and SEO position are illustrative. These filters apply to the table below.</p>
+      </div>
+      <div class="gc-card gc-tw">
+        <table id="table-click-diff">
+          <thead><tr><th>#</th><th>Keyword</th><th>Branded</th><th>Topic</th><th>SEO clicks</th><th>SEA clicks</th><th>Click difference</th><th>SEA cost</th><th>SEO position</th></tr></thead>
+          <tbody data-draw="tab-kwdiff"></tbody>
+        </table>
+        <p class="gc-fnote gc-kd-empty" hidden>No keyword matches these filters.</p>
+      </div>
     </section>
   </div>
 </div>
@@ -347,6 +370,9 @@ dash.calc('opportunites', { inputs: ['souscat', 'impr_cov'], fn: (souscat, imprC
   return souscat.map((r) => { const s = Number(r.searches), i = Number(r.impressions); return { sous_categorie: r.sous_categorie, searches: s, impressions: i, impr_coverage: (i / s) * 100, part_seo_impr: i ? (Number(r.impr_seo) / i) * 100 : 0, gisement: Math.max(0, Math.round((s * avg) / 100 - i)) }; })
     .filter((r) => r.impr_coverage < avg).sort((a, b) => b.gisement - a.gisement);
 } });
+dash.calc('kwdiff_rows', { inputs: ['kwdiff'], fn: (kw) => kw
+  .map((r) => ({ ...r, click_diff: Number(r.sea_clicks) - Number(r.seo_clicks) }))
+  .filter((r) => r.click_diff > 0).sort((a, b) => b.click_diff - a.click_diff).map((r, i) => ({ ...r, rank: i + 1 })) });
 </script>
 <script>
 dash.draw('v', (el) => {
@@ -552,6 +578,39 @@ dash.draw('tab-opp', (el) => {
     return tr;
   }));
 });
+
+// Scénarios: click differential table + its filters
+{
+  const val = (id) => document.getElementById(id).value;
+  window.GC_kdFilter = () => {
+    const b = val('kd-branded'), t = val('kd-topic'), op = val('kd-keyword-op'), q = val('kd-keyword').trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('#table-click-diff tbody tr').forEach((tr) => {
+      const k = tr.dataset.kw.toLowerCase();
+      const okText = !q || (op === 'is' ? k === q : op === 'not' ? !k.includes(q) : k.includes(q));
+      const ok = (!b || tr.dataset.branded === b) && (!t || tr.dataset.topic === t) && okText;
+      tr.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.querySelector('.gc-kd-empty').hidden = shown > 0;
+  };
+  ['kd-branded', 'kd-topic', 'kd-keyword-op', 'kd-keyword'].forEach((id) => document.getElementById(id).addEventListener('input', window.GC_kdFilter));
+  dash.draw('tab-kwdiff', (el) => {
+    const d = dash.data('kwdiff_rows');
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const max = Math.max(1, ...d.data.map((r) => r.click_diff));
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.kw = r.keyword; tr.dataset.branded = r.branded; tr.dataset.topic = r.topic;
+      const td = (txt, cls) => { const x = document.createElement('td'); x.textContent = txt; if (cls) x.className = cls; return x; };
+      const diff = td(F.int(r.click_diff), 'gc-diff');
+      diff.style.background = `color-mix(in srgb, var(--gc-sea) ${Math.round(18 + 62 * (r.click_diff / max))}%, transparent)`;
+      tr.append(td(r.rank + '.'), td(r.keyword), td(r.branded), td(r.topic), td(F.int(Number(r.seo_clicks))), td(F.int(Number(r.sea_clicks))), diff, td(F.eur0(Number(r.sea_cost))), td(F.int(Number(r.seo_position))));
+      return tr;
+    }));
+    window.GC_kdFilter();
+  });
+}
 
 window.GC_run(false);
 </script>

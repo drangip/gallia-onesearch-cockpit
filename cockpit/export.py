@@ -19,6 +19,7 @@ DATASETS = {
     "topics": "topics_top_vs_all.json",
     "mensuel": "clics_mensuels.json",
     "souscat": "sous_categories.json",
+    "kwdiff": "keywords_click_diff.json",
 }
 
 real = "--real" in sys.argv
