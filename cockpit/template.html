@@ -97,6 +97,13 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
 .gc #table-territories th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
 .gc #table-territories th, .gc #table-territories td { padding: 6px 6px; }
 .gc #table-territories .gc-mix { width: 44px; }
+.gc .gc-page { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.gc .gc-page[hidden] { display: none; }
+.gc .gc-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--g-sky2); margin-top: calc(-1 * var(--cds-gap-md)); }
+.gc .gc-tab { font: inherit; font-weight: 600; font-size: 16px; color: color-mix(in srgb, var(--g-navy) 60%, transparent); background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 18px; cursor: pointer; min-height: 44px; }
+.gc .gc-tab:hover { color: var(--g-navy); background: var(--g-sky); }
+.gc .gc-tab[aria-current="page"] { color: var(--g-blue); border-bottom-color: var(--g-blue); }
+.gc .gc-tab:focus-visible { outline: 2px solid var(--g-blue); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -109,6 +116,11 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
     </div>
     <h1>Gallia OneSearch — SEO + SEA cockpit</h1>
   </header>
+
+  <nav class="gc-tabs" aria-label="Pages">
+    <button type="button" class="gc-tab" data-page="page-bilan" aria-current="page">Bilan</button>
+    <button type="button" class="gc-tab" data-page="page-scenarios">Scénarios</button>
+  </nav>
 
   <section id="filters" class="gc-filters" aria-label="Filters">
     <label class="gc-f"><span>Scope</span><select id="f-scope" class="dash-select"><option>Priority Keywords</option><option>All</option></select></label>
@@ -123,6 +135,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
     <p class="gc-fnote">Mock-up filters: not yet connected to the figures on this page.</p>
   </section>
 
+  <div id="page-bilan" class="gc-page">
   <section id="weight">
     <details class="gc-fold">
     <summary>Weight of priority keywords in all queries</summary>
@@ -209,6 +222,14 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); overflow-
       <li>Territory, category and sub-category names are kept as in the Looker data source.</li>
     </ul>
   </details>
+  </div>
+
+  <div id="page-scenarios" class="gc-page" hidden>
+    <section id="scenarios">
+      <h2>Scénarios</h2>
+      <p class="gc-hint">This page will hold the SEO + SEA scenarios built from the Bilan figures.</p>
+    </section>
+  </div>
 </div>
 </div>
 
@@ -533,6 +554,20 @@ dash.draw('tab-opp', (el) => {
 });
 
 window.GC_run(false);
+</script>
+<script>
+// Page tabs: Bilan / Scénarios (charts redrawn when Bilan is shown again)
+{
+  const tabs = document.querySelectorAll('.gc-tab');
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((b) => {
+      const on = b === t;
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      document.getElementById(b.dataset.page).hidden = !on;
+    });
+    if (t.dataset.page === 'page-bilan') window.GC_run(true);
+  }));
+}
 </script>
 </body>
 </html>
